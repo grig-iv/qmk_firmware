@@ -1,7 +1,6 @@
 // clang-format off
 
 #include QMK_KEYBOARD_H
-#include <stdio.h>
 
 #ifdef CONSOLE_ENABLE
 #include "print.h"
@@ -41,14 +40,6 @@ enum custom_keycodes {
 // Nav
 #define B_PREV C(KC_PGUP)
 #define B_NEXT C(KC_PGDN)
-#define B_BACK KC_F19
-#define B_FWRD KC_F22
-
-#define NAV_1 LGUI_T(G(KC_1))
-#define NAV_2 LALT_T(G(KC_2))
-#define NAV_3 LSFT_T(G(KC_3))
-#define NAV_4 LCTL_T(G(KC_4))
-#define NAV_5 G(KC_5)
 
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
@@ -94,25 +85,6 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 };
 
 
-// OS DETECTION
-static bool is_linux_system = false;
-bool process_detected_host_os_kb(os_variant_t detected_os) {
-    if (!process_detected_host_os_user(detected_os)) {
-        return false;
-    }
-    switch (detected_os) {
-        case OS_LINUX:
-            is_linux_system = true;
-            break;
-        default:
-            is_linux_system = false;
-            break;
-    }
-
-    return true;
-}
-
-
 // CUSTOM LOGIC
 bool process_record_user(uint16_t keycode, keyrecord_t* record) {
     #ifdef CONSOLE_ENABLE
@@ -130,18 +102,17 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
     #endif
 
     // language change
-    switch (keycode) {
-        case CH_LNG:
-            if (record->event.pressed) {
-                register_code(KC_LALT);
-                wait_ms(25);
-                register_code(KC_LSFT);
-            } else {
-                unregister_code(KC_LSFT);
-                wait_ms(25);
-                unregister_code(KC_LALT);
-            }
-            return false;
+    if (keycode == CH_LNG) {
+        if (record->event.pressed) {
+            register_code(KC_LALT);
+            wait_ms(25);
+            register_code(KC_LSFT);
+        } else {
+            unregister_code(KC_LSFT);
+            wait_ms(25);
+            unregister_code(KC_LALT);
+        }
+        return false;
     }
 
     return true;
