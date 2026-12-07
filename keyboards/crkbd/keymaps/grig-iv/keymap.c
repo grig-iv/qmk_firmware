@@ -90,7 +90,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
       KC_2,    KC_1,    KC_Q,    KC_W,    KC_E,    KC_R,             KC_J,    KC_L,       KC_U,    KC_Y,    KC_Z, _______,
       KC_3,    KC_LSFT, KC_A,    KC_S,    KC_D,    KC_F,             KC_M,    KC_N,       KC_E,    KC_I,    KC_O, _______,
       KC_4,    KC_LCTL, KC_Z,    KC_X,    KC_C,    KC_V,             KC_K,    KC_H,    KC_COMM,  KC_DOT, KC_RSFT, TG(GAME),
-                                 KC_TAB,  KC_SPC,  _______,          KC_ENT,  KC_ESC,  KC_RALT
+                                 KC_TAB,  KC_SPC,  KC_LALT,          KC_ENT,  KC_ESC,  KC_RALT
    ),                        //`--------------------------'        `--------------------------'
 };
 
@@ -171,9 +171,82 @@ uint16_t get_quick_tap_term(uint16_t keycode, keyrecord_t *record) {
     }
 }
 
+// RGB PER LAYER
+#define RGB_VAL 15
+#define RGB_FADE_MS 90 // val ramp on every color change
+
+static bool     rgb_mods_white = false;
+static uint8_t  rgb_cur_v      = 0;   // val currently on the LEDs
+static uint8_t  rgb_start_v    = 0;   // val the current fade started from
+static uint8_t  rgb_h, rgb_s, rgb_v;  // fade target
+static uint32_t rgb_fade_start;
+
+static void rgb_apply(uint8_t v) {
+    uint8_t prev = rgb_cur_v;
+    rgb_cur_v    = v;
+    if (!v) {
+        rgblight_disable_noeeprom();
+        return;
+    }
+    if (!prev) rgblight_enable_noeeprom();
+    rgblight_sethsv_noeeprom(rgb_h, rgb_s, v);
+}
+
+static void rgb_set(uint8_t h, uint8_t s, uint8_t v) {
+    if (h == rgb_h && s == rgb_s && v == rgb_v) return;
+    rgb_h = h;
+    rgb_s = s;
+    rgb_v = v;
+    if (v <= rgb_cur_v) { // leaving a layer or a mod group: no fade
+        rgb_apply(v);
+        return;
+    }
+    rgb_start_v    = rgb_cur_v;
+    rgb_fade_start = timer_read32();
+}
+
+static void set_layer_rgb(layer_state_t state) {
+    if (rgb_mods_white) {
+        rgb_set(0, 0, RGB_VAL); // white
+        return;
+    }
+    switch (get_highest_layer(state)) {
+        case BASE: rgb_set(0,   0,   0);  break; // no light
+        case SYM:  rgb_set(14,  255, RGB_VAL); break; // orange
+        case NAV:  rgb_set(191, 255, RGB_VAL); break; // purple
+        case NUM:  rgb_set(170, 255, RGB_VAL); break; // blue
+        case FUN:  rgb_set(85,  255, RGB_VAL); break; // green
+        case GAME: rgb_set(0,   255, RGB_VAL); break; // red
+    }
+}
+
+layer_state_t layer_state_set_user(layer_state_t state) {
+    set_layer_rgb(state);
+    return state;
+}
+
+// held mods override the layer color with white
+void matrix_scan_user(void) {
+    bool mods = (get_mods() | get_oneshot_mods()) & MOD_MASK_CSAG;
+    if (mods != rgb_mods_white) {
+        rgb_mods_white = mods;
+        set_layer_rgb(layer_state);
+    }
+
+    // fade val from start_v to target_v, no waiting
+    uint16_t t = timer_elapsed32(rgb_fade_start);
+    if (t > RGB_FADE_MS) t = RGB_FADE_MS;
+    int16_t v = rgb_start_v + ((int16_t)rgb_v - rgb_start_v) * (int16_t)t / RGB_FADE_MS;
+    v         = v < 0 ? 0 : (v > 255 ? 255 : v);
+    if ((uint8_t)v != rgb_cur_v) rgb_apply(v);
+}
+
 // INIT
 void keyboard_post_init_user(void) {
     // Set Num Lock on at startup
     register_code(KC_NUM);
     unregister_code(KC_NUM);
+
+    rgblight_mode_noeeprom(RGBLIGHT_MODE_STATIC_LIGHT);
+    set_layer_rgb(layer_state);
 }
