@@ -119,6 +119,10 @@ __pycache__
 # Allow to exist but don't include it in the repo
 user_song_list.h
 
+# Only track our own keyboard, upstream ones stay on disk but out of the repo
+/keyboards/*
+!/keyboards/crkbd/
+
 # clangd
 compile_commands.json
 .clangd/
