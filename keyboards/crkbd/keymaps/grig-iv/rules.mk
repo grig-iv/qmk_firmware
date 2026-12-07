@@ -1,4 +1,5 @@
 RGBLIGHT_ENABLE = yes    # Enable WS2812 RGB underlight.
+RGB_MATRIX_ENABLE = no   # board info.json enables rgb_matrix too; both on one WS2812 chain fight over the LEDs
 LTO_ENABLE      = yes
 CAPS_WORD_ENABLE = yes
 LEADER_ENABLE = no
