@@ -94,7 +94,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
       KC_1,     KC_TAB,    KC_Q,    KC_W,    KC_E,    KC_R,             KC_J,    KC_L,    KC_U,    KC_Y,    KC_Z, _______,
       KC_2,    KC_LSFT,    KC_A,    KC_S,    KC_D,    KC_F,             KC_M,    KC_N,    KC_E,    KC_I,    KC_O, _______,
       KC_3,    KC_LCTL,    KC_Z,    KC_X,    KC_C,    KC_V,             KC_K,    KC_H, KC_COMM,  KC_DOT, KC_RSFT, _______,
-                               LT_GA_ESC,  KC_SPC, KC_BSPC,           KC_ENT,  KC_ESC,  KC_RALT
+                               LT_GA_ESC,  KC_SPC, KC_LALT,           KC_ENT,  KC_ESC,  KC_RALT
    ),                        //`--------------------------'        `--------------------------'
 
   [GAME_ALT] = LAYOUT_split_3x6_3(
