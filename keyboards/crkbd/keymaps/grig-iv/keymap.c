@@ -13,6 +13,7 @@ enum layers {
   NUM,
   NAV,
   GAME,
+  GAME_ALT,
 };
 
 enum custom_keycodes {
@@ -42,6 +43,9 @@ enum custom_keycodes {
 #define B_PREV C(KC_PGUP)
 #define B_NEXT C(KC_PGDN)
 
+// GAME
+#define LT_GA_ESC LT(GAME_ALT, KC_ESC)
+
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   [BASE] = LAYOUT_split_3x6_3(
@@ -70,9 +74,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
   [FUN] = LAYOUT_split_3x6_3(
   //,-----------------------------------------------------.        ,-----------------------------------------------------.
-      _______,   KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,            KC_F6,   KC_F7,   KC_F8,   KC_F9,  KC_F10, _______,
-      _______, XXXXXXX, UG_TOGG, XXXXXXX,  CH_LNG, XXXXXXX,          KC_MUTE, KC_PSCR, XXXXXXX,  KC_INS, XXXXXXX, _______,
-      _______, XXXXXXX, XXXXXXX, CW_TOGG, XXXXXXX,  KC_F11,           KC_F12, XXXXXXX, KC_VOLU, KC_VOLD, XXXXXXX, TG(GAME),
+      _______, XXXXXXX,   KC_F7,   KC_F8,   KC_F9,  KC_F10,          XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_PSCR,
+     TG(GAME),  CH_LNG,   KC_F4,   KC_F5,   KC_F6,  KC_F11,          KC_MUTE, XXXXXXX, XXXXXXX,  KC_INS, XXXXXXX, _______,
+      _______, XXXXXXX,   KC_F1,   KC_F2,   KC_F3,  KC_F12,          XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
                                  _______, _______, _______,          _______, _______, _______
    ),                        //`--------------------------'        `--------------------------'
 
@@ -87,10 +91,18 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   // plain keys only: no tap-holds, no combos
   [GAME] = LAYOUT_split_3x6_3(
   //,-----------------------------------------------------.        ,-----------------------------------------------------.
-      KC_2,    KC_1,    KC_Q,    KC_W,    KC_E,    KC_R,             KC_J,    KC_L,       KC_U,    KC_Y,    KC_Z, _______,
-      KC_3,    KC_LSFT, KC_A,    KC_S,    KC_D,    KC_F,             KC_M,    KC_N,       KC_E,    KC_I,    KC_O, _______,
-      KC_4,    KC_LCTL, KC_Z,    KC_X,    KC_C,    KC_V,             KC_K,    KC_H,    KC_COMM,  KC_DOT, KC_RSFT, TG(GAME),
-                                 KC_TAB,  KC_SPC,  KC_LALT,          KC_ENT,  KC_ESC,  KC_RALT
+      KC_1,     KC_TAB,    KC_Q,    KC_W,    KC_E,    KC_R,             KC_J,    KC_L,    KC_U,    KC_Y,    KC_Z, _______,
+      KC_2,    KC_LSFT,    KC_A,    KC_S,    KC_D,    KC_F,             KC_M,    KC_N,    KC_E,    KC_I,    KC_O, _______,
+      KC_3,    KC_LCTL,    KC_Z,    KC_X,    KC_C,    KC_V,             KC_K,    KC_H, KC_COMM,  KC_DOT, KC_RSFT, _______,
+                               LT_GA_ESC,  KC_SPC, KC_BSPC,           KC_ENT,  KC_ESC,  KC_RALT
+   ),                        //`--------------------------'        `--------------------------'
+
+  [GAME_ALT] = LAYOUT_split_3x6_3(
+  //,-----------------------------------------------------.        ,-----------------------------------------------------.
+      _______, _______,   KC_F7,   KC_F8,   KC_F9,  KC_F10,          _______, _______, _______, _______, _______, _______,
+     TG(GAME), KC_LGUI,   KC_F4,   KC_F5,   KC_F6,  KC_F11,          _______, _______, _______, _______, _______, _______,
+      _______, KC_LALT,   KC_F1,   KC_F2,   KC_F3,  KC_F12,          _______, _______, _______, _______, _______, _______,
+                                 _______, _______, _______,          _______, _______, _______
    ),                        //`--------------------------'        `--------------------------'
 };
 
